@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 phong bì kỷ yếu riêng · Trần Đức Quân 12A10</title>
+  <style>
+    :root { --bg: #f3ece0; --card: #fffdf8; --ink: #1d2630; --muted: #6c645a; --brass: #b08b4f; --line: rgba(29,38,48,0.12); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 2rem 1rem 3.5rem; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    header { text-align: center; background: var(--card); border: 1px solid var(--line); padding: 2rem 1.5rem; margin-bottom: 1.75rem; box-shadow: 0 18px 42px -28px rgba(29,38,48,0.28); }
+    .kicker { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
+    h1 { margin: 0.45rem 0 0.4rem; font-family: Georgia, serif; font-size: clamp(1.75rem, 3.6vw, 2.4rem); font-weight: 500; }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem; margin-bottom: 1.65rem; }
+    .search { flex: 1; min-width: 220px; max-width: 340px; padding: 0.65rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); outline: none; }
+    .progress { font-size: 0.84rem; background: var(--card); border: 1px solid var(--line); padding: 0.48rem 0.95rem; border-radius: 999px; }
+    .group-sec { margin-bottom: 2rem; }
+    .group-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 0.45rem; margin-bottom: 1rem; }
+    .group-head h2 { margin: 0; font-family: Georgia, serif; font-size: 1.32rem; font-weight: 500; }
+    .group-head span { font-size: 0.8rem; color: var(--muted); }
+    .env-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+    .mini-env-card { background: var(--card); border: 1px solid var(--line); padding: 0.85rem; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .mini-env-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(29,38,48,0.3); }
+    .mini-env-card.is-sent { opacity: 0.72; }
+    .mini-env-visual {
+      position: relative; display: block; height: 162px; text-decoration: none; color: var(--ink);
+      background: linear-gradient(160deg, #fffdf8 0%, #f1e9db 100%); border: 1px solid rgba(176,139,79,0.42); overflow: hidden;
+    }
+    .mini-flap { position: absolute; inset: 0 0 auto 0; height: 55%; background: linear-gradient(180deg, #e5dac7 0%, #f3ece0 100%); clip-path: polygon(0 0, 100% 0, 50% 94%); }
+    .mini-seal {
+      position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+      width: 44px; height: 44px; border-radius: 50%; color: #fff8f0;
+      font-family: Georgia, serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.45);
+      border: 1px dashed rgba(255,248,238,0.55);
+    }
+    .mini-addr { position: absolute; inset: auto 0.75rem 0.7rem; text-align: center; }
+    .mini-addr small { display: block; font-size: 0.6rem; letter-spacing: 0.16em; color: var(--brass); font-weight: 600; }
+    .mini-addr strong { display: block; font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; font-weight: 500; }
+    .mini-env-foot { margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .file-tag { font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); }
+    .foot-btns { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .btn-copy { padding: 0.34rem 0.78rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 0.76rem; color: var(--ink); }
+    .btn-copy:hover { border-color: var(--brass); }
+    .sent-cb { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; color: var(--muted); cursor: pointer; }
+    .toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%) translateY(14px); background: var(--ink); color: #fff; padding: 0.58rem 1.1rem; border-radius: 999px; font-size: 0.82rem; opacity: 0; pointer-events: none; transition: all 0.22s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">TRAN BIEN HIGH SCHOOL · 12A10</div>
+      <h1>12 phong bì thư mời kỷ yếu riêng</h1>
+      <p>Trần Đức Quân · Chủ Nhật, 24/01/2027 · <strong>09:30 – 11:00 AM (Chụp cùng khách mời)</strong><br />Mỗi file HTML bên dưới là 1 phong bì độc lập hoàn chỉnh — gửi đúng file cho đúng người là mở ra lời mời riêng của họ.</p>
+    </header>
+    <div class="toolbar">
+      <input id="search" class="search" type="search" placeholder="Tìm tên khách mời..." />
+      <div class="progress">Đã gửi: <strong id="sent-count">0</strong> / 12</div>
+    </div>
+    
+      <section class="group-sec">
+        <div class="group-head"><h2>Thầy giáo</h2><span>1 phong bì riêng</span></div>
+        <div class="env-grid">
+          <article class="mini-env-card" data-slug="ho-viet-tien" data-name="hồ viết tiên">
+            <a class="mini-env-visual" href="ho-viet-tien.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#8c2f2b">MỞ</span>
+              <div class="mini-addr">
+                <small>KÍNH GỬI THẦY</small>
+                <strong>Hồ Viết Tiên</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">ho-viet-tien.html · TB12A10-01</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="ho-viet-tien.html" data-name="Thầy Hồ Viết Tiên">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="ho-viet-tien" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article></div>
+      </section>
+      <section class="group-sec">
+        <div class="group-head"><h2>Các Anh</h2><span>2 phong bì riêng</span></div>
+        <div class="env-grid">
+          <article class="mini-env-card" data-slug="ha-thanh-binh" data-name="hà thanh bình">
+            <a class="mini-env-visual" href="ha-thanh-binh.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#263a4d">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI ANH</small>
+                <strong>Hà Thanh Bình</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">ha-thanh-binh.html · TB12A10-02</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="ha-thanh-binh.html" data-name="Anh Hà Thanh Bình">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="ha-thanh-binh" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="nguyen-kien" data-name="nguyễn kiên">
+            <a class="mini-env-visual" href="nguyen-kien.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#263a4d">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI ANH</small>
+                <strong>Nguyễn Kiên</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-kien.html · TB12A10-03</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-kien.html" data-name="Anh Nguyễn Kiên">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-kien" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article></div>
+      </section>
+      <section class="group-sec">
+        <div class="group-head"><h2>Bạn bè</h2><span>5 phong bì riêng</span></div>
+        <div class="env-grid">
+          <article class="mini-env-card" data-slug="nguyen-le-ky-phuong" data-name="nguyễn lê kỳ phương">
+            <a class="mini-env-visual" href="nguyen-le-ky-phuong.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#9a3f35">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI BẠN</small>
+                <strong>Nguyễn Lê Kỳ Phương</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-le-ky-phuong.html · TB12A10-04</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-le-ky-phuong.html" data-name="bạn Nguyễn Lê Kỳ Phương">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-le-ky-phuong" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="vo-anh-thu" data-name="võ anh thư">
+            <a class="mini-env-visual" href="vo-anh-thu.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#9a3f35">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI BẠN</small>
+                <strong>Võ Anh Thư</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">vo-anh-thu.html · TB12A10-05</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="vo-anh-thu.html" data-name="bạn Võ Anh Thư">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="vo-anh-thu" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="phan-duc-quoc-huy" data-name="phan đức quốc huy">
+            <a class="mini-env-visual" href="phan-duc-quoc-huy.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#9a3f35">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI BẠN</small>
+                <strong>Phan Đức Quốc Huy</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">phan-duc-quoc-huy.html · TB12A10-06</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="phan-duc-quoc-huy.html" data-name="bạn Phan Đức Quốc Huy">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="phan-duc-quoc-huy" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="nguyen-gia-huy" data-name="nguyễn gia huy">
+            <a class="mini-env-visual" href="nguyen-gia-huy.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#9a3f35">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI BẠN</small>
+                <strong>Nguyễn Gia Huy</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-gia-huy.html · TB12A10-07</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-gia-huy.html" data-name="bạn Nguyễn Gia Huy">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-gia-huy" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="nguyen-thanh-tung" data-name="nguyễn thanh tùng">
+            <a class="mini-env-visual" href="nguyen-thanh-tung.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#9a3f35">MỞ</span>
+              <div class="mini-addr">
+                <small>THÂN GỬI BẠN</small>
+                <strong>Nguyễn Thanh Tùng</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-thanh-tung.html · TB12A10-08</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-thanh-tung.html" data-name="bạn Nguyễn Thanh Tùng">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-thanh-tung" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article></div>
+      </section>
+      <section class="group-sec">
+        <div class="group-head"><h2>Các Em</h2><span>4 phong bì riêng</span></div>
+        <div class="env-grid">
+          <article class="mini-env-card" data-slug="nguyen-huu-gia-bao" data-name="nguyễn hữu gia bảo">
+            <a class="mini-env-visual" href="nguyen-huu-gia-bao.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#4a6353">MỞ</span>
+              <div class="mini-addr">
+                <small>GỬI EM</small>
+                <strong>Nguyễn Hữu Gia Bảo</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-huu-gia-bao.html · TB12A10-09</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-huu-gia-bao.html" data-name="Em Nguyễn Hữu Gia Bảo">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-huu-gia-bao" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="pham-hoang-phuong" data-name="phạm hoàng phương">
+            <a class="mini-env-visual" href="pham-hoang-phuong.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#4a6353">MỞ</span>
+              <div class="mini-addr">
+                <small>GỬI EM</small>
+                <strong>Phạm Hoàng Phương</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">pham-hoang-phuong.html · TB12A10-10</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="pham-hoang-phuong.html" data-name="Em Phạm Hoàng Phương">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="pham-hoang-phuong" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="tong-huu-tho" data-name="tống hữu thọ">
+            <a class="mini-env-visual" href="tong-huu-tho.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#4a6353">MỞ</span>
+              <div class="mini-addr">
+                <small>GỬI EM</small>
+                <strong>Tống Hữu Thọ</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">tong-huu-tho.html · TB12A10-11</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="tong-huu-tho.html" data-name="Em Tống Hữu Thọ">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="tong-huu-tho" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article>
+          <article class="mini-env-card" data-slug="nguyen-dang-dung" data-name="nguyễn đăng dũng">
+            <a class="mini-env-visual" href="nguyen-dang-dung.html" target="_blank" rel="noopener">
+              <div class="mini-flap"></div>
+              <span class="mini-seal" style="background:#4a6353">MỞ</span>
+              <div class="mini-addr">
+                <small>GỬI EM</small>
+                <strong>Nguyễn Đăng Dũng</strong>
+              </div>
+            </a>
+            <div class="mini-env-foot">
+              <span class="file-tag">nguyen-dang-dung.html · TB12A10-12</span>
+              <div class="foot-btns">
+                <button type="button" class="btn-copy" data-file="nguyen-dang-dung.html" data-name="Em Nguyễn Đăng Dũng">Copy link</button>
+                <label class="sent-cb"><input type="checkbox" data-sent="nguyen-dang-dung" /><span>Đã gửi</span></label>
+              </div>
+            </div>
+          </article></div>
+      </section>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script>
+    const KEY = "tb12a10_sent_v2";
+    const toast = document.getElementById("toast");
+    let t = null;
+    const show = (m) => { toast.textContent = m; toast.classList.add("show"); clearTimeout(t); t = setTimeout(() => toast.classList.remove("show"), 2300); };
+    let sent = {};
+    try { sent = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+    function sync() {
+      let c = 0;
+      document.querySelectorAll("[data-sent]").forEach((cb) => {
+        const s = cb.dataset.sent; cb.checked = !!sent[s]; if (sent[s]) c++;
+        cb.closest(".mini-env-card").classList.toggle("is-sent", !!sent[s]);
+      });
+      document.getElementById("sent-count").textContent = c;
+    }
+    sync();
+    document.addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-sent]"); if (!cb) return;
+      sent[cb.dataset.sent] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch {}
+      sync();
+    });
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-file]"); if (!btn) return;
+      let url = btn.dataset.file;
+      try { url = new URL(btn.dataset.file, window.location.href).toString(); } catch {}
+      try { await navigator.clipboard.writeText(url); } catch {}
+      show("Đã copy link phong bì của " + btn.dataset.name);
+    });
+    document.getElementById("search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".mini-env-card").forEach((c) => { c.style.display = !q || c.dataset.name.includes(q) ? "" : "none"; });
+    });
+  </script>
+</body>
+</html>
